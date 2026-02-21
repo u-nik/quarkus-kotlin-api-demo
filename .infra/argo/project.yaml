@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: quarkus-kotlin-api-demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Quarkus Kotlin API Demo project
+
+  sourceRepos:
+    - '*'
+
+  destinations:
+    - namespace: quarkus-kotlin-api-demo-*
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  roles:
+    - name: developer
+      description: Developer access to the project
+      policies:
+        - p, proj:quarkus-kotlin-api-demo:developer, applications, get, quarkus-kotlin-api-demo/*, allow
+        - p, proj:quarkus-kotlin-api-demo:developer, applications, sync, quarkus-kotlin-api-demo/*, allow
