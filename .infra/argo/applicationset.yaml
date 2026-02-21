@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: quarkus-kotlin-api-demo
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: test
+            namespace: quarkus-kotlin-api-demo-test
+            server: https://kubernetes.default.svc
+
+  template:
+    metadata:
+      name: 'quarkus-kotlin-api-demo-{{env}}'
+      namespace: argocd
+      labels:
+        app: quarkus-kotlin-api-demo
+        env: '{{env}}'
+    spec:
+      project: quarkus-kotlin-api-demo
+
+      source:
+        repoURL: https://github.com/u-nik/quarkus-kotlin-api-demo.git
+        targetRevision: HEAD
+        path: .infra/helm/charts/application
+        helm:
+          valueFiles:
+            - '../../environments/{{env}}/values.yaml'
+
+      destination:
+        server: '{{server}}'
+        namespace: '{{namespace}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
